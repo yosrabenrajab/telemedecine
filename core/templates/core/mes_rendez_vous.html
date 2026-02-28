@@ -1,0 +1,115 @@
+{% extends 'core/base.html' %}
+{% block title %}Mes Rendez-vous{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4">Mes Rendez-vous</h2>
+
+    {% if prochain_rdv %}
+    <div class="card mb-5 border-primary">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">Prochain rendez-vous</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-8">
+                    <h4>Dr. {{ prochain_rdv.medecin.first_name }} {{ prochain_rdv.medecin.last_name }}</h4>
+                    <p class="mb-1"><strong>Date:</strong> {{ prochain_rdv.date|date:"d/m/Y" }}</p>
+                    <p class="mb-1"><strong>Heure:</strong> {{ prochain_rdv.heure }}</p>
+                    <p class="mb-3"><strong>Statut:</strong> <span class="badge bg-success">{{ prochain_rdv.statut }}</span></p>
+                </div>
+                <div class="col-md-4 text-center d-flex align-items-center justify-content-center">
+                    <div>
+                        <a href="{% url 'consultation_en_ligne' prochain_rdv.id %}" class="btn btn-lg btn-success mb-2">
+                            <i class="fas fa-video"></i> Rejoindre la consultation
+                        </a>
+                        <a href="{% url 'annuler_rendez_vous' prochain_rdv.id %}" class="btn btn-sm btn-outline-danger d-block">
+                            Annuler ce rendez-vous
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <p>Vous n'avez pas de rendez-vous à venir. <a href="{% url 'prendre_rendez_vous' %}" class="alert-link">Prendre un rendez-vous</a></p>
+    </div>
+    {% endif %}
+
+    <div class="row mt-5">
+        <!-- Rendez-vous à venir -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h4 class="mb-0">Rendez-vous à venir</h4>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for rdv in rendez_vous_a_venir %}
+                            {% if not forloop.first or not prochain_rdv %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h5 class="mb-1">Dr. {{ rdv.medecin.first_name }} {{ rdv.medecin.last_name }}</h5>
+                                        <p class="mb-1">{{ rdv.date|date:"d/m/Y" }} à {{ rdv.heure }}</p>
+                                    </div>
+                                    <div class="btn-group">
+                                        <a href="{% url 'consultation_en_ligne' rdv.id %}" class="btn btn-sm btn-outline-success">
+                                            <i class="fas fa-video"></i>
+                                        </a>
+                                        <a href="{% url 'annuler_rendez_vous' rdv.id %}" class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-times"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        {% empty %}
+                            <div class="list-group-item text-center text-muted py-3">
+                                Aucun autre rendez-vous à venir
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rendez-vous passés -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h4 class="mb-0">Historique des rendez-vous</h4>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for rdv in rendez_vous_passes %}
+                            <div class="list-group-item {% if rdv.statut == 'annulé' %}list-group-item-danger{% endif %}">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h5 class="mb-1">Dr. {{ rdv.medecin.first_name }} {{ rdv.medecin.last_name }}</h5>
+                                        <p class="mb-1">{{ rdv.date|date:"d/m/Y" }} à {{ rdv.heure }}</p>
+                                        <span class="badge {% if rdv.statut == 'terminé' %}bg-success{% elif rdv.statut == 'annulé' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                            {{ rdv.statut }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <div class="list-group-item text-center text-muted py-3">
+                                Aucun rendez-vous passé
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4 text-center">
+        <a href="{% url 'prendre_rendez_vous' %}" class="btn btn-primary">
+            <i class="fas fa-calendar-plus"></i> Prendre un nouveau rendez-vous
+        </a>
+    </div>
+</div>
+{% endblock %}

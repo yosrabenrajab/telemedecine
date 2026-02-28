@@ -1,0 +1,167 @@
+{% extends 'core/base.html' %}
+{% block title %}Messagerie{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+    <div class="row">
+        <!-- Sidebar - Liste des contacts -->
+        <div class="col-md-4 col-lg-3">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Conversations</h5>
+                    <a href="{% url 'boite_de_reception' %}" class="text-white">
+                        <i class="fas fa-arrow-left"></i>
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush contact-list">
+                        {% for conv in conversations %}
+                        <a href="{% url 'conversation' conv.contact.id %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center {% if conv.contact.id == destinataire.id %}active{% elif conv.unread_count > 0 %}list-group-item-primary{% endif %}">
+                            <div class="d-flex align-items-center">
+                                <div class="contact-avatar me-3">
+                                    {% if conv.contact.role == 'medecin' %}
+                                        <span class="avatar-circle {% if conv.contact.id == destinataire.id %}bg-white text-primary{% else %}bg-primary text-white{% endif %}">👨‍⚕️</span>
+                                    {% else %}
+                                        <span class="avatar-circle {% if conv.contact.id == destinataire.id %}bg-white text-info{% else %}bg-info text-white{% endif %}">👤</span>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <h6 class="mb-0">
+                                        {{ conv.contact.first_name }} {{ conv.contact.last_name }}
+                                        {% if conv.contact.role == 'medecin' %}<small class="{% if conv.contact.id == destinataire.id %}text-white{% else %}text-muted{% endif %}">(Dr.)</small>{% endif %}
+                                    </h6>
+                                    {% if conv.last_message %}
+                                        <small class="{% if conv.contact.id == destinataire.id %}text-white-50{% else %}text-muted{% endif %}">{{ conv.last_message.contenu|truncatechars:30 }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% if conv.unread_count > 0 and conv.contact.id != destinataire.id %}
+                                <span class="badge rounded-pill bg-danger">{{ conv.unread_count }}</span>
+                            {% endif %}
+                        </a>
+                        {% empty %}
+                        <div class="list-group-item text-center py-4">
+                            <p class="text-muted mb-0">Aucune conversation trouvée</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Zone principale - Conversation active -->
+        <div class="col-md-8 col-lg-9">
+            <div class="card">
+                <!-- Entête de conversation -->
+                <div class="card-header bg-light d-flex align-items-center">
+                    <div class="contact-avatar me-3">
+                        {% if destinataire.role == 'medecin' %}
+                            <span class="avatar-circle bg-primary">👨‍⚕️</span>
+                        {% else %}
+                            <span class="avatar-circle bg-info">👤</span>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <h5 class="mb-0">
+                            {{ destinataire.first_name }} {{ destinataire.last_name }}
+                            {% if destinataire.role == 'medecin' %}<small class="text-muted">(Dr.)</small>{% endif %}
+                        </h5>
+                        <small class="text-muted">{{ destinataire.role|title }}</small>
+                    </div>
+                </div>
+                
+                <!-- Corps de la conversation -->
+                <div class="card-body">
+                    <div class="messages-container" id="messages-container">
+                        {% for message in messages %}
+                            <div class="message-bubble {% if message.expediteur == request.user %}message-sent{% else %}message-received{% endif %}">
+                                <div class="message-content">
+                                    {{ message.contenu }}
+                                </div>
+                                <div class="message-time">
+                                    <small class="text-muted">{{ message.date_envoi|date:"d/m/Y H:i" }}</small>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <div class="text-center py-5">
+                                <p class="text-muted">Aucun message pour le moment.</p>
+                                <p>Commencez la conversation en envoyant un message.</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Formulaire d'envoi de message -->
+                <div class="card-footer bg-light">
+                    <form method="post" class="message-form">
+                        {% csrf_token %}
+                        <div class="input-group">
+                            {{ form.contenu.label_tag }}
+                            <input type="text" name="{{ form.contenu.name }}" class="form-control" id="id_{{ form.contenu.name }}" placeholder="Tapez votre message..." required>
+                            <button class="btn btn-primary" type="submit">
+                                <i class="fas fa-paper-plane"></i> Envoyer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .contact-list {
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+    .avatar-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+    .messages-container {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        height: 60vh;
+        overflow-y: auto;
+        padding: 10px;
+    }
+    .message-bubble {
+        max-width: 70%;
+        padding: 10px 15px;
+        border-radius: 18px;
+        position: relative;
+    }
+    .message-sent {
+        align-self: flex-end;
+        background-color: #dcf8c6;
+        border-bottom-right-radius: 5px;
+    }
+    .message-received {
+        align-self: flex-start;
+        background-color: #f1f0f0;
+        border-bottom-left-radius: 5px;
+    }
+    .message-time {
+        font-size: 0.75rem;
+        margin-top: 5px;
+        text-align: right;
+    }
+    .message-form label {
+        display: none;
+    }
+</style>
+
+<script>
+    // Faire défiler automatiquement vers le bas pour voir les derniers messages
+    document.addEventListener('DOMContentLoaded', function() {
+        const messagesContainer = document.getElementById('messages-container');
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    });
+</script>
+{% endblock %}

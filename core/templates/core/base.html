@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Plateforme de Télémédecine{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap 5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --primary-color: #1a56db;
+            --secondary-color: #0ea5e9;
+            --accent-color: #0284c7;
+            --light-color: #f0f9ff;
+            --dark-color: #0f172a;
+            --gradient-primary: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            --gradient-secondary: linear-gradient(135deg, var(--secondary-color), #38bdf8);
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-image: url('/static/images/backgrounds/main-bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            padding-top: 70px;
+            color: #1e293b;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(192, 227, 255, 0.95), rgb(43, 196, 239));
+            z-index: -1;
+        }
+        
+        .navbar {
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            background: var(--gradient-primary) !important;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: 0.5px;
+        }
+        
+        .nav-link {
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-primary {
+            background: var(--gradient-primary);
+            border: none;
+            box-shadow: 0 4px 6px rgba(26, 86, 219, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(26, 86, 219, 0.3);
+        }
+        
+        .card {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-header {
+            border-bottom: none;
+            padding: 1.25rem 1.5rem;
+            font-weight: 600;
+        }
+        
+        .bg-primary {
+            background: var(--gradient-primary) !important;
+        }
+        
+        .bg-info {
+            background: var(--gradient-secondary) !important;
+        }
+        
+        .avatar {
+            border: 3px solid white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .hero-section {
+            background: var(--gradient-primary);
+            padding: 80px 0;
+            color: white;
+            border-radius: 0 0 50px 50px;
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            position: relative;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: var(--gradient-primary);
+            border-radius: 10px;
+        }
+        
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--light-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            font-size: 24px;
+        }
+        
+        /* Custom styles for tables */
+        .table {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .table thead th {
+            background-color: var(--light-color);
+            border-bottom: none;
+            font-weight: 600;
+        }
+        
+        /* Custom styles for forms */
+        .form-control, .form-select {
+            border-radius: 8px;
+            padding: 12px 15px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+        }
+        
+        /* Custom styles for badges */
+        .badge {
+            padding: 6px 12px;
+            border-radius: 50px;
+            font-weight: 500;
+        }
+        
+        /* Footer styling */
+        footer {
+            background: transparent;
+            color: #1e293b;
+            padding: 40px 0;
+            margin-top: 60px;
+            border-top: 1px solid rgba(30, 41, 59, 0.1);
+            position: relative;
+        }
+        
+        footer .container {
+            position: relative;
+            z-index: 2;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Barre de navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="fas fa-heartbeat me-2"></i>TéléMédecine
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <span class="nav-link">Bonjour, {{ user.username }}</span>
+                    </li>
+                    <li class="nav-item">
+                        {% if user.role == 'medecin' %}
+                        <a class="nav-link" href="{% url 'dashboard_medecin' %}"> 🏠home </a>
+                        {% elif user.role == 'patient' %}
+                        <a class="nav-link" href="{% url 'dashboard_patient' %}"> 🏠home </a>
+                        {% endif %}
+                    </li>
+
+
+                    <li class="nav-item">
+                        {% if user.role == 'medecin' %}
+                        <a class="nav-link" href="{% url 'mes_rendez_vous_medecin' %}">📅 Mes rendez-vous</a>
+                        {% else %}
+                        <a class="nav-link" href="{% url 'mes_rendez_vous' %}">📅 Mes rendez-vous</a>
+                        {% endif %}
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'boite_de_reception' %}">💬 Messagerie</a>
+                    </li>
+                    {% if user.role == 'medecin' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'historique_patients_medecin' %}">💻 Mes Patients</a>
+                    </li>
+                    {% endif %}
+                    {% if user.role == 'patient' %}
+                    <li class="nav-item">
+                        {% if user.role == 'medecin' %}
+                        <a class="nav-link" href="{% url 'profil_medecin' %}">👨‍⚕️profil</a>
+                        {% elif user.role == 'patient' %}
+                        <a class="nav-link" href="{% url 'profil_patient' %}">👤 profil</a>
+                        {% endif %}
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'historique_consultations' %}">📖 Historique</a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <a class="nav-link text-danger" href="{% url 'logout' %}">🚪 Déconnexion</a>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'login' %}">Connexion</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'register' %}">Inscription</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Contenu principal -->
+<div class="container">
+    {% block content %}
+    <!-- Le contenu des pages s'affichera ici -->
+    {% endblock %}
+</div>
+
+<!-- Footer -->
+<footer>
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-4 mb-md-0">
+                <h5 class="mb-3 text-primary">TéléMédecine</h5>
+                <p>Votre plateforme de télémédecine sécurisée et professionnelle pour des consultations médicales à distance.</p>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 mb-4 mb-md-0">
+                <h6 class="text-uppercase mb-4 text-primary">Liens rapides</h6>
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2"><a href="/" class="text-primary">Accueil</a></li>
+                    <li class="mb-2"><a href="#" class="text-primary">Services</a></li>
+                    <li class="mb-2"><a href="#" class="text-primary">Médecins</a></li>
+                    <li class="mb-2"><a href="#" class="text-primary">Contact</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-2 col-md-4 mb-4 mb-md-0">
+                <h6 class="text-uppercase mb-4 text-primary">Services</h6>
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2"><a href="#" class="text-primary">Consultations</a></li>
+                    <li class="mb-2"><a href="#" class="text-primary">Ordonnances</a></li>
+                    <li class="mb-2"><a href="#" class="text-primary">Suivi médical</a></li>
+                    <li class="mb-2"><a href="#" class="text-primary">Conseils santé</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-4 col-md-4">
+                <h6 class="text-uppercase mb-4 text-primary">Contact</h6>
+                <p class="mb-2"><i class="fas fa-map-marker-alt me-2 text-primary"></i>123 Avenue de la Santé, 75000 Paris</p>
+                <p class="mb-2"><i class="fas fa-phone me-2 text-primary"></i>+33 1 23 45 67 89</p>
+                <p class="mb-2"><i class="fas fa-envelope me-2 text-primary"></i>contact@telemedecine.com</p>
+            </div>
+        </div>
+    </div>
+    <div class="py-3 border-top border-light">
+        <div class="container text-center">
+            <p class="mb-0 text-primary">&copy; 2025 TéléMédecine. Tous droits réservés.</p>
+        </div>
+    </div>
+</footer>
+
+<!-- Scripts Bootstrap -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

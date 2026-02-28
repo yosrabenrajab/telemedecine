@@ -1,0 +1,8 @@
+{% if consultation.lien_video %}
+    <a href="{{ consultation.lien_video }}" class="btn btn-success" target="_blank">
+        Rejoindre la consultation vidéo
+    </a>
+{% else %}
+    <p>Pas de lien de consultation</p>
+{% endif %}
+<iframe src="{{ consultation.lien_video }}" allow="camera; microphone" width="100%" height="600px" frameborder="0"></iframe>

@@ -1,0 +1,148 @@
+{% extends "core/base.html" %}
+{% block title %}Consultation du {{ consultation.date_consultation|date:"d/m/Y" }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h3 class="mb-0">Consultation du {{ consultation.date_consultation|date:"d/m/Y" }}</h3>
+                    <a href="{% url 'generate_ordonnance_pdf' consultation.id %}" class="btn btn-light" target="_blank">
+                        <i class="fas fa-file-pdf"></i> Télécharger PDF
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>Informations générales</h5>
+                            <p><strong>Patient :</strong> {{ consultation.patient.first_name }} {{ consultation.patient.last_name }}</p>
+                            <p><strong>Médecin :</strong> Dr. {{ consultation.medecin.first_name }} {{ consultation.medecin.last_name }}</p>
+                            <p><strong>Date :</strong> {{ consultation.date_consultation|date:"d/m/Y à H:i" }}</p>
+                            {% if consultation.rendez_vous %}
+                            <p><strong>Rendez-vous associé :</strong> {{ consultation.rendez_vous.date|date:"d/m/Y" }} à {{ consultation.rendez_vous.heure|time:"H:i" }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Motif de consultation</h5>
+                            <p>{{ consultation.motif|default:"Non spécifié" }}</p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="accordion" id="consultationAccordion">
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingSymptomes">
+                                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSymptomes">
+                                            Symptômes
+                                        </button>
+                                    </h2>
+                                    <div id="collapseSymptomes" class="accordion-collapse collapse show" data-bs-parent="#consultationAccordion">
+                                        <div class="accordion-body">
+                                            <p>{{ consultation.symptomes|default:"Non spécifié"|linebreaks }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingExamen">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseExamen">
+                                            Examen clinique
+                                        </button>
+                                    </h2>
+                                    <div id="collapseExamen" class="accordion-collapse collapse" data-bs-parent="#consultationAccordion">
+                                        <div class="accordion-body">
+                                            <p>{{ consultation.examen|default:"Non spécifié"|linebreaks }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingDiagnostic">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseDiagnostic">
+                                            Diagnostic
+                                        </button>
+                                    </h2>
+                                    <div id="collapseDiagnostic" class="accordion-collapse collapse" data-bs-parent="#consultationAccordion">
+                                        <div class="accordion-body">
+                                            <p>{{ consultation.diagnostic|default:"Non spécifié"|linebreaks }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingConclusion">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseConclusion">
+                                            Conclusion et recommandations
+                                        </button>
+                                    </h2>
+                                    <div id="collapseConclusion" class="accordion-collapse collapse" data-bs-parent="#consultationAccordion">
+                                        <div class="accordion-body">
+                                            <p>{{ consultation.conclusion|default:"Non spécifié"|linebreaks }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header bg-success text-white">
+                                    <h4 class="mb-0">Ordonnance</h4>
+                                </div>
+                                <div class="card-body">
+                                    {% if ordonnance %}
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Médicament</th>
+                                                <th>Dosage</th>
+                                                <th>Posologie</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for medicament in ordonnance %}
+                                            <tr>
+                                                <td>{{ medicament.medicament }}</td>
+                                                <td>{{ medicament.dosage }}</td>
+                                                <td>{{ medicament.posologie }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                    
+                                    {% if consultation.instructions %}
+                                    <div class="mt-3">
+                                        <h5>Instructions spéciales</h5>
+                                        <p>{{ consultation.instructions|linebreaks }}</p>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% else %}
+                                    <p class="text-center py-3">Aucune ordonnance n'a été prescrite.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between">
+                        <a href="{% if user.role == 'patient' %}{% url 'historique_consultations' %}{% else %}{% url 'mes_rendez_vous_medecin' %}{% endif %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> Retour
+                        </a>
+                        {% if user.role == 'medecin' %}
+                        <a href="{% url 'consultation_en_ligne' consultation.rendez_vous.id %}" class="btn btn-primary">
+                            <i class="fas fa-edit"></i> Modifier
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

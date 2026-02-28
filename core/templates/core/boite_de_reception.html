@@ -1,0 +1,198 @@
+{% extends 'core/base.html' %}
+{% block title %}Messagerie{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+    <div class="row">
+        <!-- Sidebar - Liste des contacts -->
+        <div class="col-md-4 col-lg-3">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Conversations</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush contact-list">
+                        {% for conv in conversations %}
+                        <a href="{% url 'conversation' conv.contact.id %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center {% if conv.unread_count > 0 %}list-group-item-primary{% endif %}">
+                            <div class="d-flex align-items-center">
+                                <div class="contact-avatar me-3">
+                                    {% if conv.contact.role == 'medecin' %}
+                                        <span class="avatar-circle bg-primary">👨‍⚕️</span>
+                                    {% else %}
+                                        <span class="avatar-circle bg-info">👤</span>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <h6 class="mb-0">
+                                        {{ conv.contact.first_name }} {{ conv.contact.last_name }}
+                                        {% if conv.contact.role == 'medecin' %}<small class="text-muted">(Dr.)</small>{% endif %}
+                                    </h6>
+                                    {% if conv.last_message %}
+                                        <small class="text-muted">{{ conv.last_message.contenu|truncatechars:30 }}</small>
+                                    {% else %}
+                                        <small class="text-muted">Commencer une conversation</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% if conv.unread_count > 0 %}
+                                <span class="badge rounded-pill bg-danger">{{ conv.unread_count }}</span>
+                            {% endif %}
+                        </a>
+                        {% empty %}
+                        <div class="list-group-item text-center py-4">
+                            <p class="text-muted mb-0">Aucune conversation trouvée</p>
+                            <small>Vos conversations apparaîtront ici</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Zone principale - Liste des utilisateurs -->
+        <div class="col-md-8 col-lg-9">
+            <div class="card h-100">
+                <div class="card-header bg-light">
+                    <ul class="nav nav-tabs card-header-tabs" id="userTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all-users" type="button" role="tab" aria-controls="all-users" aria-selected="true">Tous les utilisateurs</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="doctors-tab" data-bs-toggle="tab" data-bs-target="#doctors" type="button" role="tab" aria-controls="doctors" aria-selected="false">Médecins</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="patients-tab" data-bs-toggle="tab" data-bs-target="#patients" type="button" role="tab" aria-controls="patients" aria-selected="false">Patients</button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content" id="userTabsContent">
+                        <!-- Tous les utilisateurs -->
+                        <div class="tab-pane fade show active" id="all-users" role="tabpanel" aria-labelledby="all-tab">
+                            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                                {% for user in all_users %}
+                                <div class="col">
+                                    <div class="card h-100 user-card">
+                                        <div class="card-body d-flex align-items-center">
+                                            <div class="user-avatar me-3">
+                                                {% if user.role == 'medecin' %}
+                                                    <span class="avatar-circle bg-primary text-white">👨‍⚕️</span>
+                                                {% else %}
+                                                    <span class="avatar-circle bg-info text-white">👤</span>
+                                                {% endif %}
+                                            </div>
+                                            <div>
+                                                <h5 class="card-title mb-1">{{ user.first_name }} {{ user.last_name }}</h5>
+                                                <p class="card-text text-muted">
+                                                    {% if user.role == 'medecin' %}
+                                                        <span class="badge bg-primary">Médecin</span>
+                                                    {% else %}
+                                                        <span class="badge bg-info">Patient</span>
+                                                    {% endif %}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="card-footer bg-transparent border-top-0 text-end">
+                                            <a href="{% url 'conversation' user.id %}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-comment-dots"></i> Envoyer un message
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% empty %}
+                                <div class="col-12 text-center py-5">
+                                    <p class="text-muted">Aucun utilisateur disponible</p>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <!-- Médecins uniquement -->
+                        <div class="tab-pane fade" id="doctors" role="tabpanel" aria-labelledby="doctors-tab">
+                            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                                {% for doctor in doctors %}
+                                <div class="col">
+                                    <div class="card h-100 user-card">
+                                        <div class="card-body d-flex align-items-center">
+                                            <div class="user-avatar me-3">
+                                                <span class="avatar-circle bg-primary text-white">👨‍⚕️</span>
+                                            </div>
+                                            <div>
+                                                <h5 class="card-title mb-1">Dr. {{ doctor.first_name }} {{ doctor.last_name }}</h5>
+                                                <p class="card-text text-muted">
+                                                    <span class="badge bg-primary">Médecin</span>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="card-footer bg-transparent border-top-0 text-end">
+                                            <a href="{% url 'conversation' doctor.id %}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-comment-dots"></i> Envoyer un message
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% empty %}
+                                <div class="col-12 text-center py-5">
+                                    <p class="text-muted">Aucun médecin disponible</p>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <!-- Patients uniquement -->
+                        <div class="tab-pane fade" id="patients" role="tabpanel" aria-labelledby="patients-tab">
+                            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                                {% for patient in patients %}
+                                <div class="col">
+                                    <div class="card h-100 user-card">
+                                        <div class="card-body d-flex align-items-center">
+                                            <div class="user-avatar me-3">
+                                                <span class="avatar-circle bg-info text-white">👤</span>
+                                            </div>
+                                            <div>
+                                                <h5 class="card-title mb-1">{{ patient.first_name }} {{ patient.last_name }}</h5>
+                                                <p class="card-text text-muted">
+                                                    <span class="badge bg-info">Patient</span>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="card-footer bg-transparent border-top-0 text-end">
+                                            <a href="{% url 'conversation' patient.id %}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-comment-dots"></i> Envoyer un message
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% empty %}
+                                <div class="col-12 text-center py-5">
+                                    <p class="text-muted">Aucun patient disponible</p>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .contact-list {
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+    .avatar-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+    .empty-state-icon {
+        opacity: 0.5;
+    }
+</style>
+{% endblock %}

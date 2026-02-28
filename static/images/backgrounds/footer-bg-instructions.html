@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Instructions pour l'image d'arrière-plan du footer</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #1a56db;
+            border-bottom: 2px solid #0ea5e9;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #0284c7;
+            margin-top: 30px;
+        }
+        .step {
+            background-color: #f0f9ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-left: 4px solid #0ea5e9;
+        }
+        code {
+            background-color: #f1f5f9;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+        .image-example {
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .image-example img {
+            max-width: 100%;
+            height: auto;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Comment ajouter l'image d'arrière-plan du footer</h1>
+    
+    <p>Vous avez demandé à remplacer le fond du footer par une image. Voici les étapes à suivre :</p>
+    
+    <div class="step">
+        <h2>Étape 1 : Préparez votre image</h2>
+        <ul>
+            <li>Choisissez une image de haute qualité, de préférence en format paysage</li>
+            <li>Dimensions recommandées : 1920x600 pixels minimum</li>
+            <li>Privilégiez une image avec des tons bleus pour correspondre au thème</li>
+            <li>Assurez-vous que l'image est suffisamment sombre ou que le texte reste lisible dessus</li>
+        </ul>
+    </div>
+    
+    <div class="step">
+        <h2>Étape 2 : Nommez et placez l'image</h2>
+        <ul>
+            <li>Nommez votre image <code>footer-bg.jpg</code> (ou .png)</li>
+            <li>Placez-la dans le dossier : <code>static/images/backgrounds/</code></li>
+        </ul>
+    </div>
+    
+    <div class="step">
+        <h2>Étape 3 : Mettez à jour les fichiers statiques</h2>
+        <ul>
+            <li>Exécutez la commande : <code>python manage.py collectstatic --noinput</code></li>
+            <li>Cela permettra à Django de trouver votre nouvelle image</li>
+        </ul>
+    </div>
+    
+    <div class="step">
+        <h2>Étape 4 : Rafraîchissez votre site</h2>
+        <ul>
+            <li>Redémarrez votre serveur si nécessaire</li>
+            <li>Rafraîchissez la page pour voir le nouveau fond du footer</li>
+        </ul>
+    </div>
+    
+    <div class="image-example">
+        <h2>Exemple d'image d'arrière-plan pour le footer</h2>
+        <p>Voici un exemple du type d'image qui fonctionnerait bien pour le footer :</p>
+        <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Exemple d'image pour le footer">
+        <p><small>Image d'un médecin utilisant une tablette, avec des tons bleus qui correspondent au thème du site.</small></p>
+    </div>
+    
+    <p>Pour plus de détails, consultez le fichier <code>instructions_images.txt</code> à la racine de votre projet.</p>
+</body>
+</html>

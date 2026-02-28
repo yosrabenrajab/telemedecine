@@ -1,0 +1,193 @@
+{% extends "core/base.html" %}
+{% block title %}Accueil - TéléMédecine{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-5 mb-lg-0">
+                <h1 class="display-4 fw-bold mb-4">Des consultations médicales en ligne de qualité</h1>
+                <p class="lead mb-4">Accédez à des professionnels de santé qualifiés depuis le confort de votre domicile, 24h/24 et 7j/7.</p>
+                <div class="d-flex gap-3">
+                    <a href="{% url 'register' %}" class="btn btn-light btn-lg px-4">S'inscrire</a>
+                    <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg px-4">Se connecter</a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <img src="/static/images/hero-doctor.jpg" alt="Médecin en consultation" class="img-fluid rounded-lg shadow-lg" id="hero-image">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Services Section -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="section-title text-center mb-5">Nos services</h2>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="card h-100 text-center p-4">
+                    <div class="feature-icon mx-auto">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <h5 class="mb-3">Consultations vidéo</h5>
+                    <p class="text-muted">Consultez un médecin en temps réel par vidéoconférence sécurisée.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card h-100 text-center p-4">
+                    <div class="feature-icon mx-auto">
+                        <i class="fas fa-file-prescription"></i>
+                    </div>
+                    <h5 class="mb-3">Ordonnances en ligne</h5>
+                    <p class="text-muted">Recevez vos ordonnances directement par email après votre consultation.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card h-100 text-center p-4">
+                    <div class="feature-icon mx-auto">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <h5 class="mb-3">Rendez-vous faciles</h5>
+                    <p class="text-muted">Prenez rendez-vous en quelques clics selon vos disponibilités.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card h-100 text-center p-4">
+                    <div class="feature-icon mx-auto">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <h5 class="mb-3">Médecins spécialistes</h5>
+                    <p class="text-muted">Accédez à un large réseau de médecins et spécialistes qualifiés.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How it works -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="section-title text-center mb-5">Comment ça marche</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 bg-transparent">
+                    <div class="card-body text-center">
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto mb-4" style="width: 80px; height: 80px; font-size: 2rem;">
+                            <span>1</span>
+                        </div>
+                        <h4 class="mb-3">Inscrivez-vous</h4>
+                        <p class="text-muted">Créez votre compte en quelques minutes et complétez votre profil médical.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 bg-transparent">
+                    <div class="card-body text-center">
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto mb-4" style="width: 80px; height: 80px; font-size: 2rem;">
+                            <span>2</span>
+                        </div>
+                        <h4 class="mb-3">Prenez rendez-vous</h4>
+                        <p class="text-muted">Choisissez un médecin et sélectionnez un créneau horaire qui vous convient.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 bg-transparent">
+                    <div class="card-body text-center">
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto mb-4" style="width: 80px; height: 80px; font-size: 2rem;">
+                            <span>3</span>
+                        </div>
+                        <h4 class="mb-3">Consultez</h4>
+                        <p class="text-muted">Connectez-vous à l'heure du rendez-vous pour votre consultation vidéo sécurisée.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="section-title text-center mb-5">Ce que disent nos patients</h2>
+        <div class="row">
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100 p-4">
+                    <div class="d-flex align-items-center mb-4">
+                        <img src="/static/images/patient1.jpg" alt="Patient" class="rounded-circle" width="60" height="60" id="patient1-image">
+                        <div class="ms-3">
+                            <h5 class="mb-0">Marie Dupont</h5>
+                            <p class="text-muted mb-0">Patient</p>
+                        </div>
+                    </div>
+                    <p class="mb-0">"J'ai pu consulter un médecin en urgence un dimanche soir pour mon fils. Service rapide et professionnel, je recommande vivement !"</p>
+                </div>
+            </div>
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100 p-4">
+                    <div class="d-flex align-items-center mb-4">
+                        <img src="/static/images/patient2.jpg" alt="Patient" class="rounded-circle" width="60" height="60" id="patient2-image">
+                        <div class="ms-3">
+                            <h5 class="mb-0">Thomas Martin</h5>
+                            <p class="text-muted mb-0">Patient</p>
+                        </div>
+                    </div>
+                    <p class="mb-0">"La plateforme est très intuitive et facile à utiliser. J'ai pu obtenir mon ordonnance rapidement sans avoir à me déplacer."</p>
+                </div>
+            </div>
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100 p-4">
+                    <div class="d-flex align-items-center mb-4">
+                        <img src="/static/images/doctor1.jpg" alt="Médecin" class="rounded-circle" width="60" height="60" id="doctor1-image">
+                        <div class="ms-3">
+                            <h5 class="mb-0">Dr. Sophie Bernard</h5>
+                            <p class="text-muted mb-0">Médecin généraliste</p>
+                        </div>
+                    </div>
+                    <p class="mb-0">"En tant que médecin, cette plateforme me permet d'offrir un suivi de qualité à mes patients, même à distance. Les outils sont performants et sécurisés."</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 bg-primary text-white">
+    <div class="container text-center">
+        <h2 class="mb-4">Prêt à prendre soin de votre santé ?</h2>
+        <p class="lead mb-4">Rejoignez des milliers de patients satisfaits et accédez à des soins de qualité en quelques clics.</p>
+        <a href="{% url 'register' %}" class="btn btn-light btn-lg px-5">Commencer maintenant</a>
+    </div>
+</section>
+
+<!-- Script pour remplacer les images -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Cette fonction permet de remplacer facilement les images
+    // Vous pouvez modifier les URLs ci-dessous pour pointer vers vos propres images
+    
+    // Vérifier si l'image existe, sinon utiliser une image par défaut
+    function setImageSrc(imageId, imagePath, fallbackPath) {
+        const img = document.getElementById(imageId);
+        if (img) {
+            const newImg = new Image();
+            newImg.onload = function() {
+                img.src = imagePath;
+            };
+            newImg.onerror = function() {
+                img.src = fallbackPath;
+            };
+            newImg.src = imagePath;
+        }
+    }
+    
+    // Remplacer les images par vos propres images
+    setImageSrc('hero-image', '/static/images/hero-doctor.jpg', 'https://via.placeholder.com/600x400?text=Doctor+Image');
+    setImageSrc('patient1-image', '/static/images/patient1.jpg', 'https://via.placeholder.com/60x60?text=Patient');
+    setImageSrc('patient2-image', '/static/images/patient2.jpg', 'https://via.placeholder.com/60x60?text=Patient');
+    setImageSrc('doctor1-image', '/static/images/doctor1.jpg', 'https://via.placeholder.com/60x60?text=Doctor');
+});
+</script>
+{% endblock %}

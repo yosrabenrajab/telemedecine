@@ -1,0 +1,134 @@
+{% extends "core/base.html" %}
+{% block title %}Tableau de bord Médecin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div>
+                            <h2 class="mb-0">Bienvenue Dr. {{ request.user.first_name }} {{ request.user.last_name }}</h2>
+                            <p class="mb-0">{{ rendez_vous_a_venir }} rendez-vous à venir aujourd'hui</p>
+                        </div>
+                        <div class="ms-auto">
+                            <a href="{% url 'profil_medecin' %}" class="btn btn-light">Voir mon profil</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">📅 Prochains rendez-vous</h4>
+                </div>
+                <div class="card-body">
+                    {% if rendez_vous %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>Date</th>
+                                    <th>Heure</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for rdv in rendez_vous|slice:":5" %}
+                                <tr>
+                                    <td>{{ rdv.patient.first_name }} {{ rdv.patient.last_name }}</td>
+                                    <td>{{ rdv.date|date:"d/m/Y" }}</td>
+                                    <td>{{ rdv.heure|time:"H:i" }}</td>
+                                    <td>
+                                        {% if rdv.statut == 'confirmé' %}
+                                        <span class="badge bg-success">Confirmé</span>
+                                        {% elif rdv.statut == 'annulé' %}
+                                        <span class="badge bg-danger">Annulé</span>
+                                        {% else %}
+                                        <span class="badge bg-warning">En attente</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'consultation_en_ligne' rdv.id %}" class="btn btn-sm btn-outline-primary">Détails</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'mes_rendez_vous' %}" class="btn btn-outline-info">Voir tous les rendez-vous</a>
+                    </div>
+                    {% else %}
+                    <p class="text-center py-4">Aucun rendez-vous à venir.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">📋 Dernières consultations</h4>
+                </div>
+                <div class="card-body">
+                    {% if consultations %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>Date</th>
+                                    <th>Diagnostic</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for consultation in consultations|slice:":5" %}
+                                <tr>
+                                    <td>{{ consultation.patient.first_name }} {{ consultation.patient.last_name }}</td>
+                                    <td>{{ consultation.date_consultation|date:"d/m/Y" }}</td>
+                                    <td>{{ consultation.diagnostic|truncatechars:30 }}</td>
+                                    <td>
+                                        <a href="{% url 'voir_consultation' consultation.id %}" class="btn btn-sm btn-outline-success">Voir</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'historique_patients_medecin' %}" class="btn btn-outline-success">Historique complet</a>
+                    </div>
+                    {% else %}
+                    <p class="text-center py-4">Aucune consultation récente.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">💬 Messages récents</h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-center py-4">Aucun message non lu.</p>
+                    <div class="text-center">
+                        <a href="{% url 'boite_de_reception' %}" class="btn btn-outline-warning">Voir tous les messages</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

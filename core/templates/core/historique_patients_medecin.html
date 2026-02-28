@@ -1,0 +1,104 @@
+{% extends "core/base.html" %}
+{% block title %}Historique des Patients{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4">📋 Historique des Patients</h2>
+
+    <!-- Filtres -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label for="patient" class="form-label">Rechercher un patient</label>
+                    <input type="text" class="form-control" id="patient" name="q" placeholder="Nom, prénom ou email" value="{{ query }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="date_debut" class="form-label">Date de début</label>
+                    <input type="date" class="form-control" id="date_debut" name="date_debut" value="{{ date_debut|date:'Y-m-d' }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="date_fin" class="form-label">Date de fin</label>
+                    <input type="date" class="form-control" id="date_fin" name="date_fin" value="{{ date_fin|date:'Y-m-d' }}">
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Filtrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Liste des patients -->
+    <div class="card">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">Mes Patients</h4>
+            <span class="badge bg-light text-dark">{{ patients|length }} patient(s)</span>
+        </div>
+        <div class="card-body">
+            {% if patients %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Email</th>
+                            <th>Téléphone</th>
+                            <th>Dernière consultation</th>
+                            <th>Nombre de consultations</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for patient in patients %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar bg-light text-primary rounded-circle me-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0">{{ patient.first_name }} {{ patient.last_name }}</h6>
+                                        <small class="text-muted">ID: {{ patient.id }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ patient.email }}</td>
+                            <td>{{ patient.phone|default:"Non renseigné" }}</td>
+                            <td>
+                                {% if patient.derniere_consultation %}
+                                {{ patient.derniere_consultation.date_consultation|date:"d/m/Y" }}
+                                {% else %}
+                                Aucune
+                                {% endif %}
+                            </td>
+                            <td>{{ patient.nb_consultations }}</td>
+                            <td>
+                                <div class="btn-group">
+                                    <a href="{% url 'details_patient' patient.id %}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-eye"></i> Détails
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown">
+                                        <span class="visually-hidden">Toggle Dropdown</span>
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="{% url 'conversation' patient.id %}"><i class="fas fa-comment"></i> Message</a></li>
+                                        <li><a class="dropdown-item" href="{% url 'creer_consultation' %}?patient={{ patient.id }}"><i class="fas fa-plus-circle"></i> Nouvelle consultation</a></li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-user-md fa-3x text-muted mb-3"></i>
+                <p>Vous n'avez pas encore de patients.</p>
+                <p class="text-muted">Les patients apparaîtront ici une fois que vous aurez effectué des consultations.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

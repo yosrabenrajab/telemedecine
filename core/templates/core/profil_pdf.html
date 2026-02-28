@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 14px; }
+        h2 { text-align: center; }
+        .section { margin-bottom: 20px; }
+        .label { font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h2>Profil de l'utilisateur</h2>
+    <div class="section">
+        <p><span class="label">Nom :</span> {{ user.last_name }}</p>
+        <p><span class="label">Prénom :</span> {{ user.first_name }}</p>
+        <p><span class="label">Email :</span> {{ user.email }}</p>
+        <p><span class="label">Nom d'utilisateur :</span> {{ user.username }}</p>
+        <p><span class="label">Rôle :</span> {{ user.get_role_display }}</p>
+    </div>
+</body>
+</html>

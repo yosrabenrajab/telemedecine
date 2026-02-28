@@ -1,0 +1,52 @@
+{% extends "core/base.html" %}
+{% block title %}Créer une consultation{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Créer une nouvelle consultation</h4>
+                </div>
+                <div class="card-body">
+                    {% if patient %}
+                    <div class="alert alert-info">
+                        <h5>Patient sélectionné: {{ patient.first_name }} {{ patient.last_name }}</h5>
+                        <p>Vous êtes sur le point de créer une consultation immédiate avec ce patient.</p>
+                        <form method="post" action="{% url 'creer_consultation' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="patient_id" value="{{ patient.id }}">
+                            <div class="mb-3">
+                                <label for="motif" class="form-label">Motif de la consultation</label>
+                                <input type="text" class="form-control" id="motif" name="motif" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Démarrer la consultation</button>
+                            <a href="{% url 'historique_patients_medecin' %}" class="btn btn-outline-secondary">Annuler</a>
+                        </form>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <h5>Aucun patient sélectionné</h5>
+                        <p>Veuillez sélectionner un patient pour créer une consultation.</p>
+                    </div>
+                    
+                    <h5 class="mb-3">Rechercher un patient</h5>
+                    <form method="get" action="{% url 'historique_patients_medecin' %}" class="mb-4">
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="q" placeholder="Nom, prénom ou email du patient">
+                            <button class="btn btn-outline-primary" type="submit">Rechercher</button>
+                        </div>
+                    </form>
+                    
+                    <div class="text-center mt-4">
+                        <a href="{% url 'historique_patients_medecin' %}" class="btn btn-primary">Voir tous mes patients</a>
+                        <a href="{% url 'dashboard_medecin' %}" class="btn btn-outline-secondary">Retour au tableau de bord</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

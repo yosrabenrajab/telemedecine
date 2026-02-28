@@ -1,0 +1,331 @@
+{% extends "core/base.html" %}
+{% block title %}Consultation en ligne{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <!-- Informations du rendez-vous -->
+        <div class="col-md-12 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">Consultation avec {{ rendez_vous.patient.first_name }} {{ rendez_vous.patient.last_name }}</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Date :</strong> {{ rendez_vous.date|date:"d/m/Y" }}</p>
+                            <p><strong>Heure :</strong> {{ rendez_vous.heure|time:"H:i" }}</p>
+                            <p><strong>Statut :</strong> 
+                                {% if rendez_vous.statut == 'confirmé' %}
+                                <span class="badge bg-success">Confirmé</span>
+                                {% elif rendez_vous.statut == 'annulé' %}
+                                <span class="badge bg-danger">Annulé</span>
+                                {% else %}
+                                <span class="badge bg-warning">En attente</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Patient :</strong> {{ rendez_vous.patient.first_name }} {{ rendez_vous.patient.last_name }}</p>
+                            <p><strong>Email :</strong> {{ rendez_vous.patient.email }}</p>
+                            <p><strong>Téléphone :</strong> {{ rendez_vous.patient.telephone|default:"Non renseigné" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Interface de visioconférence -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">📹 Visioconférence</h4>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <div class="alert alert-info">
+                            <p>La visioconférence sera disponible 5 minutes avant l'heure du rendez-vous.</p>
+                        </div>
+                        <div class="video-container bg-light p-3 mb-3" style="height: 300px; display: flex; align-items: center; justify-content: center;">
+                            <div id="video-placeholder">
+                                <i class="fas fa-video fa-3x text-muted"></i>
+                                <p class="mt-2">La vidéo apparaîtra ici</p>
+                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <button id="start-call" class="btn btn-success"><i class="fas fa-phone"></i> Démarrer</button>
+                            <button id="end-call" class="btn btn-danger" disabled><i class="fas fa-phone-slash"></i> Terminer</button>
+                            <button id="toggle-mic" class="btn btn-outline-dark" disabled><i class="fas fa-microphone"></i></button>
+                            <button id="toggle-camera" class="btn btn-outline-dark" disabled><i class="fas fa-video"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dossier médical du patient -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">📋 Dossier médical</h4>
+                </div>
+                <div class="card-body">
+                    <div class="accordion" id="dossierMedical">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingAntecedents">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAntecedents">
+                                    Antécédents médicaux
+                                </button>
+                            </h2>
+                            <div id="collapseAntecedents" class="accordion-collapse collapse show" data-bs-parent="#dossierMedical">
+                                <div class="accordion-body">
+                                    <p>{{ dossier_medical.antecedents|default:"Aucun antécédent médical renseigné." }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingAllergies">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAllergies">
+                                    Allergies
+                                </button>
+                            </h2>
+                            <div id="collapseAllergies" class="accordion-collapse collapse" data-bs-parent="#dossierMedical">
+                                <div class="accordion-body">
+                                    <p>{{ dossier_medical.allergies|default:"Aucune allergie renseignée." }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingTraitements">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTraitements">
+                                    Traitements en cours
+                                </button>
+                            </h2>
+                            <div id="collapseTraitements" class="accordion-collapse collapse" data-bs-parent="#dossierMedical">
+                                <div class="accordion-body">
+                                    <p>{{ dossier_medical.traitements_en_cours|default:"Aucun traitement en cours renseigné." }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingConsultations">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseConsultations">
+                                    Consultations précédentes
+                                </button>
+                            </h2>
+                            <div id="collapseConsultations" class="accordion-collapse collapse" data-bs-parent="#dossierMedical">
+                                <div class="accordion-body">
+                                    {% if consultations_precedentes %}
+                                    <ul class="list-group">
+                                        {% for consultation in consultations_precedentes %}
+                                        <li class="list-group-item">
+                                            <div class="d-flex w-100 justify-content-between">
+                                                <h6 class="mb-1">{{ consultation.date_consultation|date:"d/m/Y" }}</h6>
+                                                <small>Dr. {{ consultation.medecin.first_name }} {{ consultation.medecin.last_name }}</small>
+                                            </div>
+                                            <p class="mb-1"><strong>Diagnostic :</strong> {{ consultation.diagnostic }}</p>
+                                            <small><a href="{% url 'voir_consultation' consultation.id %}">Voir détails</a></small>
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+                                    {% else %}
+                                    <p>Aucune consultation précédente.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Formulaire de consultation -->
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">📝 Compte-rendu de consultation</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'enregistrer_consultation' rendez_vous.id %}">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="motif" class="form-label">Motif de consultation</label>
+                            <input type="text" class="form-control" id="motif" name="motif" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="symptomes" class="form-label">Symptômes</label>
+                            <textarea class="form-control" id="symptomes" name="symptomes" rows="3" required></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="examen" class="form-label">Examen clinique</label>
+                            <textarea class="form-control" id="examen" name="examen" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="diagnostic" class="form-label">Diagnostic</label>
+                            <textarea class="form-control" id="diagnostic" name="diagnostic" rows="3" required></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="conclusion" class="form-label">Conclusion et recommandations</label>
+                            <textarea class="form-control" id="conclusion" name="conclusion" rows="3"></textarea>
+                        </div>
+                        
+                        <hr>
+                        
+                        <h5>Ordonnance</h5>
+                        
+                        <div id="medicaments-container">
+                            <div class="medicament-item mb-3 p-3 border rounded">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <label for="medicament1" class="form-label">Médicament</label>
+                                        <input type="text" class="form-control" id="medicament1" name="medicament[]">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="dosage1" class="form-label">Dosage</label>
+                                        <input type="text" class="form-control" id="dosage1" name="dosage[]">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="posologie1" class="form-label">Posologie</label>
+                                        <input type="text" class="form-control" id="posologie1" name="posologie[]">
+                                    </div>
+                                    <div class="col-md-1 d-flex align-items-end">
+                                        <button type="button" class="btn btn-danger btn-sm remove-medicament"><i class="fas fa-times"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <button type="button" id="add-medicament" class="btn btn-outline-primary">
+                                <i class="fas fa-plus"></i> Ajouter un médicament
+                            </button>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="instructions" class="form-label">Instructions spéciales</label>
+                            <textarea class="form-control" id="instructions" name="instructions" rows="2"></textarea>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="button" class="btn btn-outline-secondary me-md-2">Annuler</button>
+                            <button type="submit" class="btn btn-primary">Enregistrer et envoyer au patient</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Gestion des médicaments dans l'ordonnance
+        let medicamentCounter = 1;
+        
+        document.getElementById('add-medicament').addEventListener('click', function() {
+            medicamentCounter++;
+            const container = document.getElementById('medicaments-container');
+            
+            const newMedicament = document.createElement('div');
+            newMedicament.className = 'medicament-item mb-3 p-3 border rounded';
+            newMedicament.innerHTML = `
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="medicament${medicamentCounter}" class="form-label">Médicament</label>
+                        <input type="text" class="form-control" id="medicament${medicamentCounter}" name="medicament[]">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="dosage${medicamentCounter}" class="form-label">Dosage</label>
+                        <input type="text" class="form-control" id="dosage${medicamentCounter}" name="dosage[]">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="posologie${medicamentCounter}" class="form-label">Posologie</label>
+                        <input type="text" class="form-control" id="posologie${medicamentCounter}" name="posologie[]">
+                    </div>
+                    <div class="col-md-1 d-flex align-items-end">
+                        <button type="button" class="btn btn-danger btn-sm remove-medicament"><i class="fas fa-times"></i></button>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(newMedicament);
+            
+            // Ajouter l'événement de suppression
+            const removeButtons = document.querySelectorAll('.remove-medicament');
+            removeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    this.closest('.medicament-item').remove();
+                });
+            });
+        });
+        
+        // Initialiser les boutons de suppression
+        const removeButtons = document.querySelectorAll('.remove-medicament');
+        removeButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                this.closest('.medicament-item').remove();
+            });
+        });
+        
+        // Gestion de la visioconférence (simulation)
+        const startCallBtn = document.getElementById('start-call');
+        const endCallBtn = document.getElementById('end-call');
+        const toggleMicBtn = document.getElementById('toggle-mic');
+        const toggleCameraBtn = document.getElementById('toggle-camera');
+        const videoPlaceholder = document.getElementById('video-placeholder');
+        
+        startCallBtn.addEventListener('click', function() {
+            // Simuler le démarrage d'un appel
+            videoPlaceholder.innerHTML = '<div class="alert alert-success">Appel en cours...</div>';
+            startCallBtn.disabled = true;
+            endCallBtn.disabled = false;
+            toggleMicBtn.disabled = false;
+            toggleCameraBtn.disabled = false;
+        });
+        
+        endCallBtn.addEventListener('click', function() {
+            // Simuler la fin d'un appel
+            videoPlaceholder.innerHTML = '<i class="fas fa-video fa-3x text-muted"></i><p class="mt-2">La vidéo apparaîtra ici</p>';
+            startCallBtn.disabled = false;
+            endCallBtn.disabled = true;
+            toggleMicBtn.disabled = true;
+            toggleCameraBtn.disabled = true;
+        });
+        
+        toggleMicBtn.addEventListener('click', function() {
+            // Simuler l'activation/désactivation du micro
+            this.classList.toggle('btn-outline-dark');
+            this.classList.toggle('btn-dark');
+            
+            if (this.innerHTML.includes('fa-microphone')) {
+                this.innerHTML = '<i class="fas fa-microphone-slash"></i>';
+            } else {
+                this.innerHTML = '<i class="fas fa-microphone"></i>';
+            }
+        });
+        
+        toggleCameraBtn.addEventListener('click', function() {
+            // Simuler l'activation/désactivation de la caméra
+            this.classList.toggle('btn-outline-dark');
+            this.classList.toggle('btn-dark');
+            
+            if (this.innerHTML.includes('fa-video')) {
+                this.innerHTML = '<i class="fas fa-video-slash"></i>';
+            } else {
+                this.innerHTML = '<i class="fas fa-video"></i>';
+            }
+        });
+    });
+</script>
+{% endblock %}
+{% endblock %}

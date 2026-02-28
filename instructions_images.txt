@@ -1,0 +1,92 @@
+GUIDE POUR AJOUTER DES IMAGES À VOTRE PLATEFORME DE TÉLÉMÉDECINE
+=================================================================
+
+1. COMMENT AJOUTER UNE IMAGE D'ARRIÈRE-PLAN POUR LE FOOTER
+----------------------------------------------------------
+
+J'ai modifié le code CSS du footer pour utiliser une image d'arrière-plan. Voici comment ajouter votre propre image :
+
+a) Préparez votre image :
+   - Choisissez une image de haute qualité, de préférence en format paysage
+   - Dimensions recommandées : 1920x600 pixels minimum
+   - Privilégiez une image avec des tons bleus pour correspondre au thème
+   - Assurez-vous que l'image est suffisamment sombre ou que le texte reste lisible dessus
+
+b) Nommez votre image :
+   - Nommez-la "footer-bg.jpg" (ou .png)
+
+c) Placez l'image dans le dossier approprié :
+   - Copiez l'image dans le dossier : static/images/backgrounds/
+
+d) Mettez à jour les fichiers statiques :
+   - Exécutez la commande : python manage.py collectstatic --noinput
+
+e) Ajustez le code si nécessaire :
+   - Si vous utilisez un nom de fichier différent, modifiez la ligne suivante dans base.html :
+     background-image: url('/static/images/backgrounds/footer-bg.jpg');
+   - Vous pouvez également ajuster l'opacité du dégradé en modifiant les valeurs rgba :
+     background: linear-gradient(rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.95));
+
+
+2. COMMENT AJOUTER DES IMAGES POUR LA PAGE D'ACCUEIL
+----------------------------------------------------
+
+J'ai créé une structure organisée pour vos images :
+- static/images/hero : Pour les grandes images d'en-tête
+- static/images/doctors : Pour les photos de médecins
+- static/images/patients : Pour les photos de patients/témoignages
+- static/images/backgrounds : Pour les images d'arrière-plan
+
+a) Images nécessaires pour la page d'accueil :
+   - hero-doctor.jpg : Image principale en haut de la page (1200x600px recommandé)
+   - patient1.jpg : Photo du premier témoignage (200x200px recommandé)
+   - patient2.jpg : Photo du deuxième témoignage (200x200px recommandé) 
+   - doctor1.jpg : Photo du médecin témoignant (200x200px recommandé)
+
+b) Placez ces images dans les dossiers appropriés :
+   - hero-doctor.jpg → static/images/hero/
+   - patient1.jpg, patient2.jpg → static/images/patients/
+   - doctor1.jpg → static/images/doctors/
+
+c) Mettez à jour les fichiers statiques :
+   - Exécutez la commande : python manage.py collectstatic --noinput
+
+
+3. CONSEILS POUR CHOISIR DES IMAGES PROFESSIONNELLES
+----------------------------------------------------
+
+a) Sources d'images professionnelles :
+   - Shutterstock, Adobe Stock, iStock (payants)
+   - Unsplash, Pexels, Pixabay (gratuits)
+   - Freepik (gratuit avec attribution)
+
+b) Conseils de sélection :
+   - Choisissez des images avec des tons bleus pour correspondre au thème
+   - Privilégiez des images de professionnels de santé en situation de téléconsultation
+   - Assurez-vous que les images sont de haute qualité et bien éclairées
+   - Évitez les images trop génériques ou artificielles
+
+c) Optimisation des images :
+   - Compressez vos images pour améliorer les performances du site
+   - Utilisez des outils comme TinyPNG ou ImageOptim
+   - Assurez-vous que les dimensions sont appropriées (ni trop grandes, ni trop petites)
+
+
+4. PERSONNALISATION AVANCÉE
+---------------------------
+
+Si vous souhaitez personnaliser davantage l'apparence des images :
+
+a) Pour modifier le dégradé sur l'image du footer :
+   - Modifiez les valeurs de transparence dans base.html :
+   - Cherchez : background: linear-gradient(rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.95));
+   - Ajustez les valeurs 0.9 et 0.95 (0 = transparent, 1 = opaque)
+
+b) Pour ajouter plus d'images à la page d'accueil :
+   - Modifiez le fichier home.html
+   - Ajoutez de nouvelles balises <img> avec les chemins appropriés
+   - N'oubliez pas d'ajouter des IDs pour permettre le remplacement via JavaScript
+
+c) Pour ajouter des effets aux images :
+   - Vous pouvez ajouter des classes CSS comme "rounded", "shadow", etc.
+   - Exemple : <img src="..." class="rounded shadow" alt="...">

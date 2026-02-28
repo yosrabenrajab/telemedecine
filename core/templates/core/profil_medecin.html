@@ -1,0 +1,169 @@
+{% extends 'core/base.html' %}
+{% block title %}Mon Profil Médecin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">👨‍⚕️ Profil Médecin</h4>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4 position-relative">
+                        {% if user.photo %}
+                        <img src="{{ user.photo.url }}" class="rounded-circle img-thumbnail" alt="Photo de profil" style="width: 150px; height: 150px; object-fit: cover;">
+                        {% else %}
+                        <div class="avatar bg-light text-primary rounded-circle mx-auto d-flex align-items-center justify-content-center" style="width: 150px; height: 150px; font-size: 3rem;">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                        {% endif %}
+                        <button type="button" class="btn btn-sm btn-primary position-absolute bottom-0 end-50 translate-middle-x rounded-circle" style="width: 40px; height: 40px; padding: 0;" data-bs-toggle="modal" data-bs-target="#photoModal">
+                            <i class="fas fa-camera"></i>
+                        </button>
+                        <h5 class="mt-3">Dr. {{ user.first_name }} {{ user.last_name }}</h5>
+                    </div>
+                    <hr>
+                    <p><strong><i class="fas fa-user"></i> Nom :</strong> {{ user.last_name }}</p>
+                    <p><strong><i class="fas fa-user"></i> Prénom :</strong> {{ user.first_name }}</p>
+                    <p><strong><i class="fas fa-at"></i> Nom d'utilisateur :</strong> {{ user.username }}</p>
+                    <p><strong><i class="fas fa-envelope"></i> Email :</strong> {{ user.email }}</p>
+                    <p><strong><i class="fas fa-id-badge"></i> Rôle :</strong> {{ user.get_role_display }}</p>
+
+                    <div class="text-center mt-4">
+                        <a href="{% url 'generate_profil_pdf' %}" class="btn btn-outline-primary" target="_blank">
+                            <i class="fas fa-file-pdf"></i> Télécharger mon profil (PDF)
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">📊 Statistiques</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card text-center bg-light mb-3">
+                                <div class="card-body">
+                                    <h2 class="text-primary">{{ total_patients }}</h2>
+                                    <p class="text-muted mb-0">Patients suivis</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card text-center bg-light mb-3">
+                                <div class="card-body">
+                                    <h2 class="text-success">{{ total_consultations }}</h2>
+                                    <p class="text-muted mb-0">Consultations</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card text-center bg-light mb-3">
+                                <div class="card-body">
+                                    <h2 class="text-info">{{ rendez_vous_a_venir }}</h2>
+                                    <p class="text-muted mb-0">RDV à venir</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">🔧 Paramètres du profil</h4>
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div class="mb-3">
+                            <label for="specialite" class="form-label">Spécialité médicale</label>
+                            <input type="text" class="form-control" id="specialite" placeholder="Ex: Cardiologie">
+                        </div>
+                        <div class="mb-3">
+                            <label for="experience" class="form-label">Années d'expérience</label>
+                            <input type="number" class="form-control" id="experience" min="0" max="50">
+                        </div>
+                        <div class="mb-3">
+                            <label for="bio" class="form-label">Biographie</label>
+                            <textarea class="form-control" id="bio" rows="3" placeholder="Décrivez votre parcours professionnel..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="disponibilite" class="form-label">Disponibilité</label>
+                            <select class="form-select" id="disponibilite">
+                                <option value="1">Lundi - Vendredi</option>
+                                <option value="2">Lundi - Samedi</option>
+                                <option value="3">Temps partiel</option>
+                                <option value="4">Sur rendez-vous uniquement</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour l'upload de photo -->
+<div class="modal fade" id="photoModal" tabindex="-1" aria-labelledby="photoModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="photoModalLabel">Modifier ma photo de profil</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{% url 'update_profile_photo' %}" method="post" enctype="multipart/form-data" id="photoForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="photoInput" class="form-label">Sélectionner une nouvelle photo</label>
+                        <input class="form-control" type="file" id="photoInput" name="photo" accept="image/*" required>
+                    </div>
+                    <div class="mb-3">
+                        <div id="photoPreview" class="text-center d-none">
+                            <img src="#" alt="Aperçu" class="img-fluid rounded-circle" style="max-height: 200px; max-width: 200px; object-fit: cover;">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-primary" id="savePhoto">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Script pour la prévisualisation de la photo -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Prévisualisation de la photo
+        const photoInput = document.getElementById('photoInput');
+        const photoPreview = document.getElementById('photoPreview');
+        const previewImg = photoPreview.querySelector('img');
+        
+        photoInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    photoPreview.classList.remove('d-none');
+                }
+                
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+        
+        // Enregistrer la photo
+        document.getElementById('savePhoto').addEventListener('click', function() {
+            document.getElementById('photoForm').submit();
+        });
+    });
+</script>
+{% endblock %}

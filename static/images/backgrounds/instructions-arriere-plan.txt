@@ -1,0 +1,69 @@
+INSTRUCTIONS POUR AJOUTER UNE IMAGE D'ARRIÈRE-PLAN À TOUTE LA PLATEFORME
+=================================================================
+
+J'ai modifié le code CSS pour que vous puissiez ajouter une image d'arrière-plan à toute votre plateforme TéléMédecine. Voici comment procéder :
+
+1. PRÉPARATION DE L'IMAGE
+-------------------------
+- Choisissez une image professionnelle en haute résolution
+- Dimensions recommandées : 1920x1080 pixels minimum
+- Privilégiez une image avec des tons bleus/médicaux qui correspond à votre thème
+- Assurez-vous que l'image n'est pas trop chargée pour ne pas distraire les utilisateurs
+
+2. PLACEMENT DE L'IMAGE
+-----------------------
+- Nommez votre image "main-bg.jpg" (ou .png)
+- Placez-la dans le dossier : static/images/backgrounds/
+- Ce dossier a déjà été créé pour vous
+
+3. MISE À JOUR DES FICHIERS STATIQUES
+-------------------------------------
+- Exécutez la commande : python manage.py collectstatic --noinput
+- Cela permettra à Django de trouver et d'utiliser votre nouvelle image
+
+4. VÉRIFICATION
+--------------
+- Redémarrez votre serveur Django si nécessaire
+- Rafraîchissez votre navigateur pour voir le changement
+- L'image devrait apparaître en arrière-plan de toute la plateforme
+
+5. PERSONNALISATION (OPTIONNEL)
+------------------------------
+Si vous souhaitez ajuster l'apparence :
+
+a) Pour modifier la transparence du dégradé :
+   Dans le fichier base.html, cherchez cette ligne :
+   background: linear-gradient(rgba(240, 249, 255, 0.95), rgba(240, 249, 255, 0.9));
+   
+   Ajustez les valeurs 0.95 et 0.9 :
+   - Plus proches de 1.0 = plus opaque (l'image sera moins visible)
+   - Plus proches de 0.0 = plus transparent (l'image sera plus visible)
+
+b) Pour modifier la position de l'image :
+   Dans le fichier base.html, cherchez :
+   background-position: center;
+   
+   Vous pouvez la remplacer par :
+   - background-position: top; (image alignée en haut)
+   - background-position: bottom; (image alignée en bas)
+   - etc.
+
+c) Pour utiliser une autre image :
+   Si vous préférez utiliser un autre nom de fichier, modifiez cette ligne :
+   background-image: url('/static/images/backgrounds/main-bg.jpg');
+
+6. SUGGESTIONS D'IMAGES
+----------------------
+Voici quelques suggestions de types d'images qui fonctionneraient bien :
+- Image médicale abstraite avec des tons bleus
+- Image de médecin utilisant une tablette/ordinateur (télémédecine)
+- Motif subtil avec symboles médicaux
+- Arrière-plan dégradé bleu avec éléments médicaux minimalistes
+
+7. SOURCES D'IMAGES PROFESSIONNELLES
+-----------------------------------
+- Shutterstock, Adobe Stock, iStock (payants)
+- Unsplash, Pexels, Pixabay (gratuits)
+- Freepik (gratuit avec attribution)
+
+N'hésitez pas à essayer différentes images jusqu'à trouver celle qui correspond le mieux à l'identité visuelle que vous souhaitez pour votre plateforme de télémédecine.

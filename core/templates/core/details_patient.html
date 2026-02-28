@@ -1,0 +1,218 @@
+{% extends "core/base.html" %}
+{% block title %}Détails du Patient{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <!-- Informations du patient -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Informations du Patient</h4>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <div class="avatar bg-light text-primary rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 100px; height: 100px;">
+                            <i class="fas fa-user fa-3x"></i>
+                        </div>
+                        <h5>{{ patient.first_name }} {{ patient.last_name }}</h5>
+                        <p class="text-muted">Patient depuis {{ patient.date_joined|date:"d/m/Y" }}</p>
+                    </div>
+                    
+                    <hr>
+                    
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-envelope me-2"></i> Email</span>
+                            <span>{{ patient.email }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-phone me-2"></i> Téléphone</span>
+                            <span>{{ patient.phone|default:"Non renseigné" }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-map-marker-alt me-2"></i> Adresse</span>
+                            <span>{{ patient.address|default:"Non renseignée" }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-calendar-check me-2"></i> Consultations</span>
+                            <span class="badge bg-primary rounded-pill">{{ consultations|length }}</span>
+                        </li>
+                    </ul>
+                    
+                    <div class="d-grid gap-2 mt-3">
+                        <a href="{% url 'conversation' patient.id %}" class="btn btn-outline-primary">
+                            <i class="fas fa-comment"></i> Envoyer un message
+                        </a>
+                        <a href="{% url 'creer_consultation' %}?patient={{ patient.id }}" class="btn btn-outline-success">
+                            <i class="fas fa-plus-circle"></i> Nouvelle consultation
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Historique des consultations -->
+        <div class="col-md-8 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">Historique des Consultations</h4>
+                </div>
+                <div class="card-body">
+                    {% if consultations %}
+                    <div class="timeline">
+                        {% for consultation in consultations %}
+                        <div class="timeline-item mb-4">
+                            <div class="timeline-item-marker">
+                                <div class="timeline-item-marker-text">{{ consultation.date_consultation|date:"d/m/Y" }}</div>
+                                <div class="timeline-item-marker-indicator bg-info"></div>
+                            </div>
+                            <div class="timeline-item-content pt-0">
+                                <div class="card mb-2">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <span><strong>Consultation du {{ consultation.date_consultation|date:"d/m/Y à H:i" }}</strong></span>
+                                        <a href="{% url 'voir_consultation' consultation.id %}" class="btn btn-sm btn-info">
+                                            <i class="fas fa-eye"></i> Voir
+                                        </a>
+                                    </div>
+                                    <div class="card-body">
+                                        <p><strong>Motif :</strong> {{ consultation.motif|default:"Non spécifié" }}</p>
+                                        <p><strong>Diagnostic :</strong> {{ consultation.diagnostic|truncatechars:100|default:"Non spécifié" }}</p>
+                                        
+                                        {% if consultation.ordonnance %}
+                                        <p><strong>Ordonnance :</strong> <a href="{% url 'generate_ordonnance_pdf' consultation.id %}" target="_blank"><i class="fas fa-file-pdf"></i> Télécharger</a></p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                        <p>Aucune consultation enregistrée pour ce patient.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Rendez-vous -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">Rendez-vous</h4>
+                </div>
+                <div class="card-body">
+                    {% if rendez_vous %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Heure</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for rdv in rendez_vous %}
+                                <tr>
+                                    <td>{{ rdv.date|date:"d/m/Y" }}</td>
+                                    <td>{{ rdv.heure|time:"H:i" }}</td>
+                                    <td>
+                                        {% if rdv.statut == 'confirmé' %}
+                                        <span class="badge bg-success">Confirmé</span>
+                                        {% elif rdv.statut == 'annulé' %}
+                                        <span class="badge bg-danger">Annulé</span>
+                                        {% else %}
+                                        <span class="badge bg-warning">En attente</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if rdv.date >= today and rdv.statut != 'annulé' %}
+                                        <a href="{% url 'consultation_en_ligne' rdv.id %}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-video"></i> Consulter
+                                        </a>
+                                        {% else %}
+                                        <button class="btn btn-sm btn-outline-secondary" disabled>Passé</button>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-calendar-alt fa-3x text-muted mb-3"></i>
+                        <p>Aucun rendez-vous enregistré pour ce patient.</p>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'historique_patients_medecin' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Retour à la liste des patients
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Timeline style */
+    .timeline {
+        position: relative;
+        padding-left: 1.5rem;
+    }
+    
+    .timeline:before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0.75rem;
+        height: 100%;
+        width: 1px;
+        background-color: #dee2e6;
+    }
+    
+    .timeline-item {
+        position: relative;
+    }
+    
+    .timeline-item-marker {
+        position: absolute;
+        left: -1.5rem;
+        width: 1.5rem;
+    }
+    
+    .timeline-item-marker-text {
+        position: absolute;
+        left: -4.5rem;
+        width: 4rem;
+        text-align: right;
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+    
+    .timeline-item-marker-indicator {
+        display: block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background-color: #17a2b8;
+        position: absolute;
+        top: 0.25rem;
+        left: -6px;
+    }
+    
+    .timeline-item-content {
+        padding-bottom: 1.5rem;
+        padding-left: 1rem;
+    }
+</style>
+{% endblock %}

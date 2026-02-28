@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: DejaVu Sans, sans-serif; }
+        h2 { text-align: center; }
+        .section { margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <h2>Ordonnance Médicale</h2>
+    
+    <div class="section">
+        <strong>Patient :</strong> {{ consultation.patient.username }}<br>
+        <strong>Médecin :</strong> Dr. {{ consultation.medecin.username }}<br>
+        <strong>Date :</strong> {{ consultation.date_consultation }}
+    </div>
+    
+    <div class="section">
+        <strong>Diagnostic :</strong><br>
+        {{ consultation.diagnostic|default:"Non spécifié" }}
+    </div>
+    
+    <div class="section">
+        <strong>Ordonnance :</strong><br>
+        {% if ordonnance %}
+        <table border="1" cellpadding="5" cellspacing="0" width="100%">
+            <tr style="background-color: #f2f2f2;">
+                <th>Médicament</th>
+                <th>Dosage</th>
+                <th>Posologie</th>
+            </tr>
+            {% for medicament in ordonnance %}
+            <tr>
+                <td>{{ medicament.medicament }}</td>
+                <td>{{ medicament.dosage }}</td>
+                <td>{{ medicament.posologie }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        
+        {% if consultation.instructions %}
+        <div style="margin-top: 15px;">
+            <strong>Instructions spéciales :</strong><br>
+            {{ consultation.instructions }}
+        </div>
+        {% endif %}
+        
+        {% else %}
+        <p>Aucun médicament prescrit.</p>
+        {% endif %}
+    </div>
+</body>
+</html>
